@@ -8,6 +8,7 @@ import CategoryMenu from "./CategoryMenu";
 import movieService from "../../services/movieService";
 import useDebounce from "../../hooks/useDebounce";
 import { useAuth } from "../../context/AuthContext";
+import authService from "../../services/authService";
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isSearch, setIsSearch] = useState(false);
@@ -19,11 +20,14 @@ const Navbar = () => {
   const navigate = useNavigate();
   const debouncedQuery = useDebounce(isKeyword, 500);
   const { user, isAuthenticated, logout } = useAuth();
+  const [isAvatar, setIsAvatar] = useState(null);
   useEffect(() => {
     const fetchApi = async () => {
       try {
         const res = await movieService.getCategory();
         const res1 = await movieService.getCountry();
+        const user = await authService.getProfile();
+        setIsAvatar(user.data.avatar);
         setIsCategory(res);
         setIsCountry(res1);
       } catch (err) {
@@ -197,7 +201,7 @@ const Navbar = () => {
                 >
                   <Dropdown menu={{ items: userMenuItems }} arrow={{ pointAtCenter: true }} placement="" trigger={["click"]}>
                     <button className="flex items-center gap-2 px-2 py-1.5 rounded-full border border-amber-400/40 hover:border-amber-400 transition-all cursor-pointer">
-                      <Avatar size={28} icon={<UserOutlined />} className="bg-amber-500" />
+                      <Avatar size={28} src={isAvatar || undefined} icon={<UserOutlined />} className="bg-amber-500" />
                       <span className="text-amber-50 text-sm font-medium max-w-[100px] truncate">{user?.username}</span>
                     </button>
                   </Dropdown>
@@ -273,16 +277,16 @@ const Navbar = () => {
                         setIsKeyWord("");
                         setIsListMovie([]);
                       }}
-                      className="flex items-center gap-3 px-4 py-2 hover:bg-gray-100 cursor-pointer transition-colors"
+                      className="group flex items-center gap-3 px-4 py-2  hover:bg-gray-100 cursor-pointer transition-colors"
                     >
                       <img
                         src={`https://phimapi.com/image.php?url=https://phimimg.com/${movie.poster_url} `}
                         alt={movie.name}
-                        className="w-12 h-16 object-cover rounded-sm"
+                        className="w-12 h-16 object-cover rounded-sm hover:text-black"
                         loading="lazy"
                       />
                       <div className="flex flex-col overflow-hidden">
-                        <span className="text-sm font-semibold text-amber-50 truncate">{movie.name}</span>
+                        <span className="text-sm  font-semibold group-hover:text-black text-amber-50 truncate">{movie.name}</span>
                         <span className="text-xs text-gray-500 truncate">{movie.origin_name || movie.year}</span>
                       </div>
                     </div>
@@ -316,7 +320,7 @@ const Navbar = () => {
             >
               <Dropdown menu={{ items: userMenuItems }} arrow={{ pointAtCenter: true }} placement="bottom" trigger={["click"]}>
                 <button className="flex items-center gap-2 px-2 py-1.5 rounded-full border border-amber-400/40 hover:border-amber-400 transition-all cursor-pointer">
-                  <Avatar size={28} icon={<UserOutlined />} className="bg-amber-500" />
+                  <Avatar size={28} src={isAvatar || undefined} icon={<UserOutlined />} className="bg-amber-500" />
                   <span className="text-amber-50 text-sm font-medium max-w-[100px] truncate">{user?.username}</span>
                 </button>
               </Dropdown>

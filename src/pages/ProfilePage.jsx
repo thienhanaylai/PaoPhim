@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
@@ -23,6 +23,18 @@ const ProfilePage = ({ defaultTab }) => {
   const [editForm] = Form.useForm();
   const [pwForm] = Form.useForm();
   const { favoriteMovies, toggleFavorite } = useFavorites();
+  const [isAvatar, setIsAvatar] = useState(null);
+  useEffect(() => {
+    const fetchApi = async () => {
+      try {
+        const user = await authService.getProfile();
+        setIsAvatar(user.data.avatar);
+      } catch (err) {
+        console.error("Lỗi:", err);
+      }
+    };
+    fetchApi();
+  }, []);
 
   if (!isAuthenticated) {
     navigate("/dang-nhap", { state: { from: "/trang-ca-nhan" } });
@@ -59,6 +71,10 @@ const ProfilePage = ({ defaultTab }) => {
   //     setEditLoading(false);
   //   }
   // };
+
+  const handleChangeAvatar = async () => {
+    console.log("test");
+  };
 
   const handleChangePassword = async values => {
     setPwLoading(true);
@@ -288,15 +304,24 @@ const ProfilePage = ({ defaultTab }) => {
 
       <div className="max-w-3xl mx-auto z-10 relative">
         <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 mb-6 flex flex-col sm:flex-row items-center sm:items-start gap-6">
-          <div className="relative">
+          <Button
+            className="relative! h-fit! w-fit! rounded-full! p-0! border-none! overflow-hidden!"
+            onClick={handleChangeAvatar}
+          >
             <Avatar
               size={96}
               className="bg-linear-to-br from-amber-400 to-orange-500 text-white text-3xl font-bold shadow-lg"
+              src={isAvatar || undefined}
               icon={!initial ? <UserOutlined /> : undefined}
             >
               {initial}
             </Avatar>
-          </div>
+            <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <span className="text-white text-sm font-medium text-center leading-tight">
+                Thay đổi <br /> AVT
+              </span>
+            </div>
+          </Button>
 
           <div className="flex-1 text-center sm:text-left">
             <h1 className="text-2xl font-bold text-white mb-1">{user?.username}</h1>
