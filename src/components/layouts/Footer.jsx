@@ -72,6 +72,7 @@ const Footer = () => {
 
         <div className="mt-12 pt-6 border-t border-gray-800 text-center text-sm">
           <p>&copy; {new Date().getFullYear()} PaoPhim. All rights reserved. API phim được cung cấp bởi KKPHIM.</p>
+          <p>Đây là đồ án học tập không nhằm mục đích trục lợi cá nhân, hoặc kinh doanh.</p>
         </div>
       </div>
     </footer>
