@@ -47,7 +47,7 @@ const movieService = {
       if (res && Array.isArray(res)) {
         res = res.filter(item => !item.slug.includes("phim-18"));
       }
-      return res;
+      return res.data.items;
     } catch (error) {
       console.error("Lỗi:", error);
       return [];
@@ -97,10 +97,12 @@ const movieService = {
     const url = `/quoc-gia`;
     try {
       let res = await axiosClient.get(url);
-      if (res && Array.isArray(res)) {
-        res = res.filter(item => !item.slug.includes("viet-nam"));
+      let filterRes = [];
+      if (res && Array.isArray(res.data.items)) {
+        filterRes = res.data.items.filter(item => !item.slug.includes("viet-nam"));
       }
-      return res;
+
+      return filterRes;
     } catch (error) {
       console.error("Lỗi khi lấy quốc gia:", error);
       return [];

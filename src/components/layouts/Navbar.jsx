@@ -26,8 +26,11 @@ const Navbar = () => {
       try {
         const res = await movieService.getCategory();
         const res1 = await movieService.getCountry();
-        const user = await authService.getProfile();
-        setIsAvatar(user.data.avatar);
+        if (isAuthenticated) {
+          const user = await authService.getProfile();
+          setIsAvatar(user.data.avatar);
+        }
+
         setIsCategory(res);
         setIsCountry(res1);
       } catch (err) {
@@ -280,7 +283,7 @@ const Navbar = () => {
                       className="group flex items-center gap-3 px-4 py-2  hover:bg-gray-100 cursor-pointer transition-colors"
                     >
                       <img
-                        src={`https://phimimg.com/${movie.poster_url} `}
+                        src={`${movie.poster_url} `}
                         alt={movie.name}
                         className="w-12 h-16 object-cover rounded-sm hover:text-black"
                         loading="lazy"
