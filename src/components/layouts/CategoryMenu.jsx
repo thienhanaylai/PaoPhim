@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 const CategoryMenu = ({ CategoryList, type }) => {
-  CategoryList = CategoryList.filter(item => !item.slug.includes("phim-18"));
+  CategoryList = CategoryList?.filter(item => !item.slug.includes("phim-18"));
 
   return (
     <>
