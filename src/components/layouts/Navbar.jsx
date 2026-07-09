@@ -280,7 +280,7 @@ const Navbar = () => {
                       className="group flex items-center gap-3 px-4 py-2  hover:bg-gray-100 cursor-pointer transition-colors"
                     >
                       <img
-                        src={`https://phimapi.com/image.php?url=https://phimimg.com/${movie.poster_url} `}
+                        src={`https://phimimg.com/${movie.poster_url} `}
                         alt={movie.name}
                         className="w-12 h-16 object-cover rounded-sm hover:text-black"
                         loading="lazy"

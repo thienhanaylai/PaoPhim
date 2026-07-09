@@ -58,20 +58,20 @@ const MovieDetailPage = () => {
           property="og:description"
           content={`Xem phim ${movie.name} - ${movie.origin_name} (${movie.year}) miễn phí tại PaoPhim`}
         />
-        <meta property="og:image" content={`https://phimapi.com/image.php?url=${movie.poster_url}`} />
+        <meta property="og:image" content={`${movie.poster_url}`} />
       </Helmet>
       <div className="relative w-full">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-20 blur-sm"
           style={{
-            backgroundImage: `url(https://phimapi.com/image.php?url=${movie.thumb_url})`,
+            backgroundImage: `url(${movie.thumb_url})`,
           }}
         ></div>
         <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/80 to-transparent"></div>
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 flex flex-col md:flex-row gap-8">
           <div className="flex-shrink-0 mx-auto md:mx-0 w-[240px] md:w-[300px]">
             <img
-              src={`https://phimapi.com/image.php?url=${movie.poster_url}`}
+              src={`${movie.poster_url}`}
               alt={movie.name}
               className="w-full rounded-xl shadow-[0_0_30px_rgba(0,0,0,0.5)] object-cover border border-gray-800"
             />

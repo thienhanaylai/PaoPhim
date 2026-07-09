@@ -264,12 +264,7 @@ const ProfilePage = ({ defaultTab }) => {
                       className="block relative text-center text-amber-50 text-[12px] md:text-[16px] md:font-medium "
                       href={`/phim/${item.slug}`}
                     >
-                      <img
-                        className="object-cover w-full h-full rounded-md"
-                        src={`https://phimapi.com/image.php?url=${item.poster_url}`}
-                        alt=""
-                        loading="lazy"
-                      />
+                      <img className="object-cover w-full h-full rounded-md" src={`${item.poster_url}`} alt="" loading="lazy" />
                       {item.name}
                     </a>
                   </div>

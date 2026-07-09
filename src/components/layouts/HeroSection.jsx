@@ -77,7 +77,7 @@ const HeroSection = ({ MovieData }) => {
       <div
         key={isMovie}
         className={`w-full h-full absolute top-0 left-0 right-0 bg-cover bg-center mask-t-from-90% mask-b-from-20% mask-x-from-45%  animate-fade-left animate-duration-300 animate-ease-in`}
-        style={{ backgroundImage: `url(https://phimapi.com/image.php?url=${moviesWithDetails[isMovie]?.thumb_url})` }}
+        style={{ backgroundImage: `url(${moviesWithDetails[isMovie]?.thumb_url})` }}
       ></div>
 
       <div className=" px-4 md:px-8 w-full h-full grid grid-cols-5 grid-rows-6 md:grid-cols-5 md:grid-rows-5 items-center gap-3 absolute top-1/2 -translate-y-1/2 left-0 right-0 z-10 p-4">
@@ -166,7 +166,7 @@ const HeroSection = ({ MovieData }) => {
                 <img
                   onClick={() => setIsMovie(index)}
                   className={`${isMovie === index ? "border-cyan-50 scale-110 transition duration-300 ease-in-out" : "border-cyan-950"} object-contain rounded-[10px] border-2`}
-                  src={`https://phimapi.com/image.php?url=${item.thumb_url}`}
+                  src={`${item.thumb_url}`}
                   alt=""
                 />
               </div>

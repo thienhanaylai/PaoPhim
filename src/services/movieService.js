@@ -121,6 +121,7 @@ const movieService = {
           poster_url: `${domainImage}${movie.poster_url}`,
         };
       });
+      console.log(finalArray);
       return finalArray;
     } catch (error) {
       console.error("Lỗi khi lấy quốc gia:", error);

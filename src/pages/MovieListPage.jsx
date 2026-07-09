@@ -208,7 +208,7 @@ const MovieListPage = ({ pageType = "danh-sach", type_list: typeListProp }) => {
                   </div>
                   <img
                     className="object-cover w-full aspect-[2/3] group-hover:scale-105 transition-transform duration-300"
-                    src={`https://phimapi.com/image.php?url=https://phimimg.com/${item.poster_url}`}
+                    src={`https://phimimg.com/${item.poster_url}`}
                     alt={item.name}
                     loading="lazy"
                   />

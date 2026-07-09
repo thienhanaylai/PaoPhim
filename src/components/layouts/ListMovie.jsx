@@ -67,7 +67,7 @@ const ListMovie = ({ ListMovie, TitleList, slug, id = "" }) => {
                 </div>
                 <img
                   className="object-cover w-full h-full rounded-md"
-                  src={`https://phimapi.com/image.php?url=https://phimimg.com/${item.poster_url}`}
+                  src={`https://phimimg.com/${item.poster_url}`}
                   alt=""
                   loading="lazy"
                 />
