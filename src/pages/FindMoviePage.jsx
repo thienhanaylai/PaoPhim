@@ -178,7 +178,7 @@ const FindMoviePage = ({ type_list = "" }) => {
                 </div>
                 <img
                   className="object-cover w-full aspect-[2/3] group-hover:scale-105 transition-transform duration-300"
-                  src={`https://phimimg.com/${item.poster_url}`}
+                  src={`${item.poster_url}`}
                   alt={item.name}
                   loading="lazy"
                 />
