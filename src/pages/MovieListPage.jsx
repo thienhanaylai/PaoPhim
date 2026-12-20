@@ -4,9 +4,7 @@ import movieService from "../services/movieService";
 import SekeletonLoadingLogo from "../components/layouts/SekeletonLoadingLogo";
 import { Link, useParams, useNavigate } from "react-router";
 import { Pagination } from "antd";
-import { useFavorites } from "../context/MovieContext";
-import homeService from "../services/movieService";
-import { HeartFilled, HeartOutlined } from "@ant-design/icons";
+import FavoriteButton from "../components/layouts/FavoriteButton";
 const SELECT_CLASS =
   "bg-gray-800 text-gray-300 text-sm rounded-lg focus:ring-yellow-500 focus:border-yellow-500 block w-full p-2 border border-gray-700 outline-none";
 
@@ -31,13 +29,12 @@ const MovieListPage = ({ pageType = "danh-sach", type_list: typeListProp }) => {
   const [movieData, setMovieData] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [filterData, setFilterData] = useState({ countryList: [], categoryList: [] });
   const [filters, setFilters] = useState(() => getInitialFilters(pageType));
 
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 15 }, (_, i) => currentYear - i);
-
-  const { favoriteIds, toggleFavorite } = useFavorites();
 
   useEffect(() => {
     setFilters(getInitialFilters(pageType));
@@ -45,29 +42,36 @@ const MovieListPage = ({ pageType = "danh-sach", type_list: typeListProp }) => {
   }, [type_list, pageType]);
 
   useEffect(() => {
+    let active = true;
     const fetchApi = async () => {
       try {
         setIsLoading(true);
+        setLoadError("");
+        setMovieData(null);
         let res;
         if (pageType === "danh-sach") {
           res = await movieService.getMoviebyFillter({ type_list, page: currentPage, ...filters });
         } else if (pageType === "quoc-gia") {
           res = await movieService.getMovieByCountry({ type_list, page: currentPage, ...filters });
-          if (res.status === "error") return navigate("/404");
+          if (res.status === "error") throw new Error("Không tìm thấy danh mục.");
         } else {
           res = await movieService.getMovieByCategory({ type_list, page: currentPage, ...filters });
-          if (!res.status) return navigate("/404");
+          if (!res.status) throw new Error("Không tìm thấy danh mục.");
         }
         const [countryList, categoryList] = await Promise.all([movieService.getCountry(), movieService.getCategory()]);
-        setFilterData({ countryList, categoryList });
-        setMovieData(res.data);
+        if (active) {
+          setFilterData({ countryList, categoryList });
+          setMovieData(res.data);
+        }
       } catch (err) {
         console.error("Lỗi:", err);
+        if (active) setLoadError(err.response?.status === 404 ? "Danh mục không tồn tại hoặc không khả dụng." : "Không thể tải danh sách phim. Vui lòng thử lại.");
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
     fetchApi();
+    return () => { active = false; };
   }, [type_list, currentPage, filters, pageType, navigate]);
 
   const onPageChange = pageNumber => {
@@ -89,23 +93,8 @@ const MovieListPage = ({ pageType = "danh-sach", type_list: typeListProp }) => {
     setCurrentPage(1);
   };
 
-  const handleFavorite = async ({ slug }) => {
-    try {
-      const data = await homeService.getMovie({ slug });
-      const movie = {
-        slug: data.movie.slug,
-        name: data.movie.name,
-        thumb_url: data.movie.thumb_url,
-        poster_url: data.movie.poster_url,
-      };
-
-      await toggleFavorite(movie);
-    } catch (error) {
-      console.error("Lỗi khi thêm phim yêu thích:", error);
-    }
-  };
-
-  if (isLoading || !movieData || movieData.length === 0) {
+  if (loadError) return <div role="alert" className="min-h-screen pt-32 text-center text-gray-200">{loadError}</div>;
+  if (isLoading || !movieData) {
     return <SekeletonLoadingLogo />;
   }
 
@@ -174,47 +163,37 @@ const MovieListPage = ({ pageType = "danh-sach", type_list: typeListProp }) => {
       </div>
 
       <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7 gap-5 mb-8">
-        {!movieData.items ? (
+        {!movieData.items?.length ? (
           <p className="text-[18px] col-span-2 font-medium text-amber-50">Không có kết quả cần tìm!</p>
         ) : (
           movieData.items.map(item => {
-            const isFavorite = favoriteIds?.has(item?.slug) || false;
             return (
-              <Link
+              <div
                 key={item.slug}
                 className="block text-center text-amber-50 font-medium group hover:text-yellow-500 transition-colors"
-                to={`/phim/${item.slug}`}
               >
                 <div className="relative overflow-hidden rounded-lg mb-2">
-                  <button
-                    className="absolute right-2 z-20 p-1 text-white text-2xl"
-                    onClick={e => {
-                      e.preventDefault();
-                      handleFavorite({ slug: item.slug });
-                    }}
-                  >
-                    {isFavorite ? (
-                      <HeartFilled className=" text-amber-500! pt-1 text-2xl hover:scale-110 hover:text-amber-50" />
-                    ) : (
-                      <HeartOutlined className="text-white text-2xl hover:scale-110 hover:text-red-500 transition" />
-                    )}
-                  </button>
-                  <div className="absolute top-0 flex items-center h-6 w-fit bg-gray-800 text-orange-400 mt-1 ml-1 px-1 py-1 font-medium rounded-md">
-                    <span className="leading-none font-medium">
-                      {item.episode_current.includes("Hoàn Tất")
-                        ? item.episode_current.match(/\(([^)]+)\)/)?.[1] || "Full"
-                        : item.episode_current}
-                    </span>
-                  </div>
-                  <img
-                    className="object-cover w-full aspect-[2/3] group-hover:scale-105 transition-transform duration-300"
-                    src={`https://phimimg.com/${item.poster_url}`}
-                    alt={item.name}
-                    loading="lazy"
-                  />
+                  <FavoriteButton movie={item} className="absolute right-2 top-2 z-20" />
+                  <Link to={`/phim/${item.slug}`} className="block">
+                    <div className="absolute top-0 flex items-center h-6 w-fit bg-gray-800 text-orange-400 mt-1 ml-1 px-1 py-1 font-medium rounded-md">
+                      <span className="leading-none font-medium">
+                        {item.episode_current.includes("Hoàn Tất")
+                          ? item.episode_current.match(/\(([^)]+)\)/)?.[1] || "Full"
+                          : item.episode_current}
+                      </span>
+                    </div>
+                    <img
+                      className="object-cover w-full aspect-[2/3] group-hover:scale-105 transition-transform duration-300"
+                      src={`https://phimimg.com/${item.poster_url}`}
+                      alt={item.name}
+                      loading="lazy"
+                    />
+                  </Link>
                 </div>
-                <span className="line-clamp-2 text-sm">{item.name}</span>
-              </Link>
+                <Link to={`/phim/${item.slug}`} className="line-clamp-2 text-sm">
+                  {item.name}
+                </Link>
+              </div>
             );
           })
         )}

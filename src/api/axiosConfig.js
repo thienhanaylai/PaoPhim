@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const axiosClient = axios.create({
-  baseURL: "https://phimapi.com/",
+  baseURL: `${import.meta.env.VITE_PAOPHIM_API || ""}/api/v1/catalog`,
   headers: {
     "Content-Type": "application/json",
   },

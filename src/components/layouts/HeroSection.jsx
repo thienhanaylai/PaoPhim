@@ -6,11 +6,10 @@ import SekeletonLoadingLogo from "./SekeletonLoadingLogo";
 import { Link } from "react-router";
 import { useSwipeable } from "react-swipeable";
 import tmdb from "../../assets/tmdb.svg";
-import { CaretDownOutlined, HeartFilled, HeartOutlined } from "@ant-design/icons";
-import { useFavorites } from "../../context/MovieContext";
+import { CaretDownOutlined } from "@ant-design/icons";
+import FavoriteButton from "./FavoriteButton";
 const HeroSection = ({ MovieData }) => {
   const [isMovie, setIsMovie] = useState(0);
-  const { favoriteIds, toggleFavorite } = useFavorites();
   const handleScroll = () => {
     const targetElement = document.getElementById("section1");
     if (targetElement) {
@@ -55,20 +54,6 @@ const HeroSection = ({ MovieData }) => {
     fetchAllMoviesDetails();
   }, [MovieData]);
 
-  const handleFavorite = async () => {
-    try {
-      const movieData = {
-        slug: moviesWithDetails[isMovie].slug,
-        name: moviesWithDetails[isMovie].name,
-        thumb_url: moviesWithDetails[isMovie]?.thumb_url,
-        poster_url: moviesWithDetails[isMovie]?.poster_url,
-      };
-      await toggleFavorite(movieData);
-    } catch (error) {
-      console.error("Lỗi khi thêm phim yêu thích:", error);
-    }
-  };
-  const isFavorite = favoriteIds?.has(moviesWithDetails[isMovie]?.slug) || false;
   if (!moviesWithDetails || moviesWithDetails.length === 0) {
     return <SekeletonLoadingLogo />;
   }
@@ -142,13 +127,7 @@ const HeroSection = ({ MovieData }) => {
           <a href={`/phim/${moviesWithDetails[isMovie].slug}`}>
             <IoInformationCircleSharp className="hidden md:block ml-4 text-amber-50 text-4xl hover:scale-110 hover:text-amber-500" />
           </a>
-          <button className="p-0! m-0!" onClick={() => handleFavorite()}>
-            {isFavorite ? (
-              <HeartFilled className=" ml-4 text-amber-500! pt-1 text-3xl hover:scale-110 hover:text-amber-50" />
-            ) : (
-              <HeartOutlined className=" ml-4 text-amber-50! pt-1 text-3xl hover:scale-110 hover:text-amber-500" />
-            )}
-          </button>
+          <FavoriteButton movie={moviesWithDetails[isMovie]} className="ml-4 bg-transparent! p-0! text-3xl" />
         </div>
         <div className="animate-fade-right animate-duration-300 animate-ease-in col-start-2 col-span-3 w-full md:col-span-1 md:col-start-3 row-start-6 md:row-start-5 md:p-3 flex items-center justify-center">
           <button

@@ -29,6 +29,16 @@ Dự án được xây dựng dựa trên các công nghệ thực tiễn và ph
 
 **API Integration:** Fetch dữ liệu phim thời gian thực.
 
+## Quản trị nội dung
+
+- Luồng dữ liệu phim: **KKPhim (`https://phimapi.com`) → backend PaoPhim (lọc nội dung) → frontend PaoPhim**. `phimapi.com` là host API trong [tài liệu KKPhim](https://kkphim.com/tai-lieu-api/index), không phải API của PaoPhim. Ảnh và video vẫn được trình duyệt tải trực tiếp từ CDN hoặc máy chủ phát do KKPhim trả về.
+- Cấu hình `VITE_PAOPHIM_API` là URL gốc của backend PaoPhim (không kèm `/api/v1`), sau đó build lại frontend. Backend cần kết nối MongoDB và truy cập được KKPhim; có thể cấu hình `KKPHIM_API_URL` ở backend nếu KKPhim thay đổi host (mặc định `https://phimapi.com`).
+- Đăng nhập bằng tài khoản có `role: "admin"` trong MongoDB và mở `/admin` hoặc chọn **Quản trị nội dung** trong menu tài khoản. Nếu quyền vừa được cấp, đăng xuất và đăng nhập lại để cập nhật giao diện.
+- Tìm phim để chặn hoặc bỏ chặn; chọn thể loại, quốc gia trong các danh sách. Cấu hình được lưu trong MongoDB và áp dụng cho API danh sách, tìm kiếm, chi tiết và xem phim. Các mục mặc định là `phim-18` và `viet-nam`; admin có thể bỏ chặn.
+- Backend lọc trên từng trang do nguồn phim trả về, vì vậy trang có thể có ít phim hơn giới hạn và số trang vẫn là số của nguồn. Người dùng đang mở trang cần tải lại để thấy thay đổi mới. Dữ liệu đã lấy hoặc URL video bên thứ ba không thể thu hồi khỏi trình duyệt.
+- Danh sách yêu thích được kiểm tra lại bằng dữ liệu KKPhim qua backend trước khi hiển thị; dữ liệu cũ vẫn được giữ để có thể hiện lại nếu phim được bỏ chặn. API yêu thích yêu cầu đăng nhập và chỉ cho phép truy cập danh sách của chính tài khoản đó. Khi KKPhim không khả dụng, nội dung chưa xác minh sẽ không được hiển thị.
+- Kiểm thử backend không cần MongoDB: `node --test test/content-policy.test.js` trong `PaoPhimBackend/`.
+
 📧 **Liên hệ**
 Nếu bạn có bất kỳ câu hỏi nào về dự án, vui lòng liên hệ với mình qua:
 

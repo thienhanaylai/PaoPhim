@@ -4,11 +4,7 @@ const movieService = {
   getNewMovies: async () => {
     try {
       const url = "/danh-sach/phim-moi-cap-nhat-v3?page=1";
-      let res = await axiosClient.get(url);
-      if (res) {
-        res.items = res.items.filter(item => !item.country[0].slug.includes("viet-nam"));
-      }
-      return res;
+      return await axiosClient.get(url);
     } catch (error) {
       console.error("Lỗi:", error);
       return [];
@@ -18,6 +14,7 @@ const movieService = {
     const url = `/phim/${slug}`;
     return axiosClient.get(url);
   },
+  resolveFavorites: slugs => axiosClient.post("/resolve", { slugs }),
   getNewMovieBo: () => {
     const url = `/v1/api/danh-sach/phim-bo?page=1&sort_field=year&sort_type=desc&limit=7`;
     return axiosClient.get(url);
@@ -43,10 +40,7 @@ const movieService = {
   getCategory: async () => {
     const url = `/the-loai`;
     try {
-      let res = await axiosClient.get(url);
-      if (res && Array.isArray(res)) {
-        res = res.filter(item => !item.slug.includes("phim-18"));
-      }
+      const res = await axiosClient.get(url);
       return res.data.items;
     } catch (error) {
       console.error("Lỗi:", error);
@@ -64,7 +58,7 @@ const movieService = {
     year = "",
     limit = 10,
   }) => {
-    const url = `/v1/api/tim-kiem?keyword=${keyword}&page=${page}&sort_field=${sort_field}&sort_type=${sort_type}&sort_lang=${sort_lang}&category=${category}&country=${country}&year=${year}&limit=${limit}`;
+    const url = `/v1/api/tim-kiem?keyword=${encodeURIComponent(keyword)}&page=${page}&sort_field=${sort_field}&sort_type=${sort_type}&sort_lang=${sort_lang}&category=${category}&country=${country}&year=${year}&limit=${limit}`;
     return axiosClient.get(url);
   },
   getMovieByCategory: ({
@@ -96,13 +90,8 @@ const movieService = {
   getCountry: async () => {
     const url = `/quoc-gia`;
     try {
-      let res = await axiosClient.get(url);
-      let filterRes = [];
-      if (res && Array.isArray(res.data.items)) {
-        filterRes = res.data.items.filter(item => !item.slug.includes("viet-nam"));
-      }
-
-      return filterRes;
+      const res = await axiosClient.get(url);
+      return res.data.items;
     } catch (error) {
       console.error("Lỗi khi lấy quốc gia:", error);
       return [];
@@ -113,8 +102,8 @@ const movieService = {
     const tq = `/v1/api/quoc-gia/trung-quoc?limit=2`;
     const uk = `/v1/api/quoc-gia/au-my?limit=1`;
     try {
-      let res = await Promise.all([axiosClient.get(hq), axiosClient.get(tq), axiosClient.get(uk)]);
-      let mergedArray = res.flatMap(item => item.data?.items || []);
+      const res = await Promise.allSettled([axiosClient.get(hq), axiosClient.get(tq), axiosClient.get(uk)]);
+      let mergedArray = res.flatMap(item => item.status === "fulfilled" ? item.value.data?.items || [] : []);
       const domainImage = "https://phimimg.com/";
       let finalArray = mergedArray.map(movie => {
         return {

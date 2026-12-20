@@ -38,19 +38,22 @@ const Navbar = () => {
       }
     };
     fetchApi();
-  }, []);
+  }, [isAuthenticated]);
   useEffect(() => {
+    let active = true;
     if (debouncedQuery) {
       const fetchApi = async () => {
         try {
-          const res = await movieService.getMovieBySearch({ keyword: isKeyword });
-          setIsListMovie(res.data?.items);
+          const res = await movieService.getMovieBySearch({ keyword: debouncedQuery });
+          if (active) setIsListMovie(res.data?.items || []);
         } catch (err) {
           console.error("Lỗi:", err);
+          if (active) setIsListMovie([]);
         }
       };
       fetchApi();
     }
+    return () => { active = false; };
   }, [debouncedQuery]);
 
   const menuItems = [
@@ -114,6 +117,12 @@ const Navbar = () => {
   ];
 
   const userMenuItems = [
+    ...(user?.role === "admin" ? [{
+      key: "admin",
+      label: <span className="text-white font-medium">Quản trị nội dung</span>,
+      icon: <UserOutlined className="text-amber-400" />,
+      onClick: () => navigate("/admin"),
+    }] : []),
     {
       key: "profile",
       label: <span className="text-white font-medium">Trang cá nhân</span>,
@@ -256,6 +265,7 @@ const Navbar = () => {
                 value={isKeyword}
                 onChange={e => {
                   setIsKeyWord(e.target.value);
+                  setIsListMovie([]);
                 }}
                 onSearch={value => {
                   if (value) {
@@ -269,7 +279,7 @@ const Navbar = () => {
                 allowClear
               />
             </ConfigProvider>
-            {isKeyword && isListMovie && isListMovie.length > 0 && (
+            {isKeyword && isKeyword === debouncedQuery && isListMovie && isListMovie.length > 0 && (
               <div className="absolute top-full left-0 w-full mt-1 bg-[#10112c] rounded-md shadow-lg z-50 max-h-[400px] overflow-y-auto">
                 <div className="flex flex-col py-2">
                   {isListMovie.map(movie => (

@@ -11,39 +11,49 @@ const WatchMoviePage = () => {
 
   const [movieData, setMovieData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const [currentServerIndex, setCurrentServerIndex] = useState(0);
 
   useEffect(() => {
+    let active = true;
     const fetchMovie = async () => {
       try {
         setLoading(true);
+        setLoadError(false);
+        setMovieData(null);
         const response = await movieService.getMovie({ slug: movieSlug });
-        setMovieData(response);
+        if (active) setMovieData(response);
       } catch (error) {
+        if (active && error.response?.status !== 404) setLoadError(true);
         console.error("Lỗi khi tải phim:", error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     if (movieSlug) fetchMovie();
+    return () => { active = false; };
   }, [movieSlug]);
+
+  const movie = movieData?.movie;
+  const episodes = movieData?.episodes || [];
+  const currentServer = episodes[currentServerIndex];
+
+  let currentEpisode = currentServer?.server_data?.find(ep => ep.slug === episodeSlug);
+
+  if (!currentEpisode && currentServer?.server_data?.length > 0) {
+    currentEpisode = currentServer.server_data[0];
+  }
+
   if (loading) {
     return <SekeletonLoadingLogo />;
   }
 
-  if (!movieData || !movieData.movie) {
+  if (loadError) return <div role="alert" className="text-white text-center mt-20">Không thể tải phim. Vui lòng thử lại sau.</div>;
+
+  if (!movie) {
     return <div className="text-white text-center mt-20">Không tìm thấy dữ liệu phim!</div>;
-  }
-
-  const { movie, episodes } = movieData;
-  const currentServer = episodes[currentServerIndex];
-
-  let currentEpisode = currentServer.server_data.find(ep => ep.slug === episodeSlug);
-
-  if (!currentEpisode && currentServer.server_data.length > 0) {
-    currentEpisode = currentServer.server_data[0];
   }
 
   return (
@@ -58,7 +68,7 @@ const WatchMoviePage = () => {
       <div className="max-w-7xl mx-auto flex flex-col xl:flex-row gap-6">
         <div className="flex-1">
           <div className="player-wrapper relative w-full min-w-[240px] aspect-video bg-black rounded-xl overflow-hidden shadow-[0_0_20px_rgba(0,0,0,0.5)] border border-gray-800">
-            {currentEpisode ? (
+            {currentEpisode?.link_embed ? (
               <iframe
                 src={currentEpisode.link_embed}
                 width="100%"

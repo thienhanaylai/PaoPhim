@@ -5,37 +5,46 @@ import { useParams, Link, useNavigate } from "react-router";
 import { Play, Calendar, Clock, Globe, Film, Info } from "lucide-react";
 import movieService from "../services/movieService";
 import SekeletonLoadingLogo from "../components/layouts/SekeletonLoadingLogo";
+import FavoriteButton from "../components/layouts/FavoriteButton";
 import tmdb from "../assets/tmdb.svg";
 const MovieDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [movieData, setMovieData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const fetchMovieDetail = async () => {
       try {
         setLoading(true);
+        setLoadError(false);
+        setMovieData(null);
         const response = await movieService.getMovie({ slug });
-        if (response.status) {
+        if (active && response.status) {
           setMovieData(response);
         }
       } catch (error) {
-        if (error.status === 404) {
+        if (error.response?.status === 404) {
           return;
         }
+        if (active) setLoadError(true);
         console.error("Lỗi khi tải chi tiết phim:", error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchMovieDetail();
+    return () => { active = false; };
   }, [slug]);
 
   if (loading) {
     return <SekeletonLoadingLogo />;
   }
+
+  if (loadError) return <div role="alert" className="text-white text-center mt-20">Không thể tải phim. Vui lòng thử lại sau.</div>;
 
   if (!movieData || !movieData.movie) {
     return <div className="text-white text-center mt-20">Không tìm thấy phim!</div>;
@@ -93,7 +102,10 @@ const MovieDetailPage = () => {
           </div>
 
           <div className="flex flex-col flex-1">
-            <p className="text-2xl md:text-3xl font-bold text-white mb-2">{movie.name}</p>
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
+              <p className="text-2xl md:text-3xl font-bold text-white">{movie.name}</p>
+              <FavoriteButton movie={movie} className="shrink-0" />
+            </div>
             <h2 className="text-xl text-gray-400 mb-4">
               {movie.origin_name} ({movie.year})
             </h2>

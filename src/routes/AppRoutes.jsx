@@ -10,6 +10,7 @@ const FindMoviePage = lazy(() => import("../pages/FindMoviePage"));
 const LoginPage = lazy(() => import("../pages/LoginPage"));
 const RegisterPage = lazy(() => import("../pages/RegisterPage"));
 const ProfilePage = lazy(() => import("../pages/ProfilePage"));
+const AdminPage = lazy(() => import("../pages/AdminPage"));
 
 const AppRoutes = createBrowserRouter([
   {
@@ -17,6 +18,10 @@ const AppRoutes = createBrowserRouter([
     element: <App />,
     errorElement: <App />,
     children: [
+      {
+        path: "admin",
+        element: <Suspense fallback={<div className="min-h-screen bg-[#0a0c10]" />}><AdminPage /></Suspense>,
+      },
       {
         index: true,
         element: <HomePage />,

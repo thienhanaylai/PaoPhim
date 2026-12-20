@@ -1,0 +1,17 @@
+import axios from "axios";
+
+const client = axios.create({ baseURL: `${import.meta.env.VITE_PAOPHIM_API || ""}/api/v1/admin/content-policy` });
+client.interceptors.request.use(config => {
+  const token = localStorage.getItem("token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+client.interceptors.response.use(response => response.data);
+
+export default {
+  getPolicy: () => client.get("/"),
+  getOptions: type => client.get(`/options/${type}`),
+  search: keyword => client.get("/search", { params: { keyword } }),
+  block: (type, item) => client.put(`/${type}/${encodeURIComponent(item.slug)}`, { name: item.name }),
+  unblock: (type, slug) => client.delete(`/${type}/${encodeURIComponent(slug)}`),
+};

@@ -18,7 +18,7 @@ const HomePage = () => {
   useEffect(() => {
     const fetchApi = async () => {
       try {
-        const [newMovie, newMovieBo, newMovieLe, newMovieUK, newMovieHan, newMovieTrung] = await Promise.all([
+        const results = await Promise.allSettled([
           movieService.getMovieTop5(),
           movieService.getNewMovieBo(),
           movieService.getNewMovieLe(),
@@ -26,6 +26,8 @@ const HomePage = () => {
           movieService.getMovieByCountry({ type_list: "han-quoc", page: 1, limit: "7" }),
           movieService.getMovieByCountry({ type_list: "trung-quoc", page: 1, limit: "7" }),
         ]);
+        const [newMovie, newMovieBo, newMovieLe, newMovieUK, newMovieHan, newMovieTrung] =
+          results.map(result => result.status === "fulfilled" ? result.value : null);
         setMoviesData({
           newMovie: newMovie || [],
           newMovieBo: newMovieBo?.data?.items || [],
@@ -54,21 +56,21 @@ const HomePage = () => {
       <FarvoriteListMovie ListMovie={favoriteMovies} TitleList={"Phim Yêu Thích"} slug={"phim-yeu-thich"} />
       <ListMovie id="section1" ListMovie={moviesData.newMovieBo} TitleList={"Phim Bộ"} slug={"phim-bo"} />
       <ListMovie ListMovie={moviesData.newMovieLe} TitleList={"Phim Lẻ"} slug={"phim-le"} />
-      <ListMovie
+      {moviesData.newMovieUK?.items && <ListMovie
         ListMovie={moviesData.newMovieUK?.items}
         TitleList={"Phim US-UK"}
         slug={`/quoc-gia/${moviesData.newMovieUK?.type_list}`}
-      />
-      <ListMovie
+      />}
+      {moviesData.newMovieHan?.items && <ListMovie
         ListMovie={moviesData.newMovieHan?.items}
         TitleList={"Phim Hàn Xẻng"}
         slug={`/quoc-gia/${moviesData.newMovieHan?.type_list}`}
-      />
-      <ListMovie
+      />}
+      {moviesData.newMovieTrung?.items && <ListMovie
         ListMovie={moviesData.newMovieTrung?.items}
         TitleList={"Phim Trung Quốc"}
         slug={`/quoc-gia/${moviesData.newMovieTrung?.type_list}`}
-      />
+      />}
     </>
   );
 };
