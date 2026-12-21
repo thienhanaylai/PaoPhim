@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
@@ -23,18 +23,7 @@ const ProfilePage = ({ defaultTab }) => {
   const [editForm] = Form.useForm();
   const [pwForm] = Form.useForm();
   const { favoriteMovies, toggleFavorite } = useFavorites();
-  const [isAvatar, setIsAvatar] = useState(null);
-  useEffect(() => {
-    const fetchApi = async () => {
-      try {
-        const user = await authService.getProfile();
-        setIsAvatar(user.data.avatar);
-      } catch (err) {
-        console.error("Lỗi:", err);
-      }
-    };
-    fetchApi();
-  }, []);
+  const isAvatar = user?.avatar;
 
   if (!isAuthenticated) {
     navigate("/dang-nhap", { state: { from: "/trang-ca-nhan" } });

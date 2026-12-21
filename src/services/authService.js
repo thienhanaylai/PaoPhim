@@ -21,7 +21,7 @@ authAxios.interceptors.response.use(
 const authService = {
   login: ({ login, password }) => authAxios.post("/api/v1/users/login", { login, password }),
   register: ({ username, email, password }) => authAxios.post("/api/v1/users/register", { username, email, password }),
-  getProfile: () => authAxios.get("/api/v1/users/me"),
+  getProfile: () => authAxios.get("/api/v1/users/me", { timeout: 10000 }),
   updateProfile: ({ username, email }) => authAxios.patch("/api/v1/users/me", { username, email }),
   changePassword: ({ currentPassword, newPassword }) =>
     authAxios.put("/api/v1/users/change-password", { currentPassword, newPassword }),

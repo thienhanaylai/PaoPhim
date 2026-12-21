@@ -20,6 +20,11 @@ const AppRoutes = createBrowserRouter([
     children: [
       {
         path: "admin",
+        errorElement: (
+          <div role="alert" className="min-h-screen pt-32 text-center text-white">
+            Không thể tải trang quản trị. <a className="text-amber-400" href="/admin">Tải lại trang</a>
+          </div>
+        ),
         element: <Suspense fallback={<div className="min-h-screen bg-[#0a0c10]" />}><AdminPage /></Suspense>,
       },
       {

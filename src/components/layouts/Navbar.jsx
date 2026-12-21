@@ -8,7 +8,6 @@ import CategoryMenu from "./CategoryMenu";
 import movieService from "../../services/movieService";
 import useDebounce from "../../hooks/useDebounce";
 import { useAuth } from "../../context/AuthContext";
-import authService from "../../services/authService";
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isSearch, setIsSearch] = useState(false);
@@ -20,17 +19,12 @@ const Navbar = () => {
   const navigate = useNavigate();
   const debouncedQuery = useDebounce(isKeyword, 500);
   const { user, isAuthenticated, logout } = useAuth();
-  const [isAvatar, setIsAvatar] = useState(null);
+  const isAvatar = user?.avatar;
   useEffect(() => {
     const fetchApi = async () => {
       try {
         const res = await movieService.getCategory();
         const res1 = await movieService.getCountry();
-        if (isAuthenticated) {
-          const user = await authService.getProfile();
-          setIsAvatar(user.data.avatar);
-        }
-
         setIsCategory(res);
         setIsCountry(res1);
       } catch (err) {
@@ -38,7 +32,7 @@ const Navbar = () => {
       }
     };
     fetchApi();
-  }, [isAuthenticated]);
+  }, []);
   useEffect(() => {
     let active = true;
     if (debouncedQuery) {
